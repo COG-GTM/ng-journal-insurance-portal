@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { ClaimState } from '../state/claim-state.model';
 import { ClaimDataService } from '../data-services/claim-data.service';
-import { filter, map, switchMap, tap } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs';
 import { Claim, ClaimDto, ContractOption } from '@ng-journal/claim/models';
 import { ContractDataService } from '@ng-journal/contract/api-claim';
 import { CustomerDataService } from '@ng-journal/customer/api-claim';
@@ -63,7 +63,7 @@ export class ClaimFacadeService {
           return claim;
         })
       ),
-      filter((claims): claims is Claim[] => !!claims),
+      map((claims) => claims.filter((claim): claim is Claim => !!claim)),
       tap((claims) =>
         this.#state.update((state) => ({
           ...state,
