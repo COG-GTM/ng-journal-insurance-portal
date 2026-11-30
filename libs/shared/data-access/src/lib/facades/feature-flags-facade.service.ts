@@ -6,7 +6,10 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FeatureFlag } from '@ng-journal/shared/utils-feature-flags';
+import {
+  FeatureFlag,
+  FeatureFlags,
+} from '@ng-journal/shared/utils-feature-flags';
 import { lastValueFrom, tap } from 'rxjs';
 import { FeatureFlagsDataService } from '../data-services/feature-flags-data.service';
 import { FeatureFlagsState } from '../state/feature-flags-state.model';
@@ -25,8 +28,10 @@ export class FeatureFlagsFacadeService {
   readonly #state = signal(initialState);
   readonly featureFlags = computed(() => this.#state().featureFlags);
 
-  async loadFeatureFlags() {
-    return await lastValueFrom(
+  #featureFlagsLoaded?: Promise<FeatureFlags>;
+
+  loadFeatureFlags() {
+    this.#featureFlagsLoaded ??= lastValueFrom(
       this.#featureFlagsDataService.getFeatureFlags().pipe(
         takeUntilDestroyed(this.#destroyRef),
         tap((featureFlags) =>
@@ -36,6 +41,7 @@ export class FeatureFlagsFacadeService {
         )
       )
     );
+    return this.#featureFlagsLoaded;
   }
 
   featureFlagEnabled(featureFlag: FeatureFlag) {

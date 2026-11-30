@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
-import { Claim } from './claim.interface';
+import { Claim, ClaimStatus } from './claim.interface';
 import { ClaimService } from './claim.service';
 
 @Controller('claims')
@@ -19,7 +19,6 @@ export class ClaimController {
 
   @Post()
   createClaim(@Body() claim: Claim) {
-    this.claimService.add(claim);
-    return claim;
+    return this.claimService.add({ ...claim, status: ClaimStatus.Open });
   }
 }
