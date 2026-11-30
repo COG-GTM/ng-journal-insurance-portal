@@ -115,10 +115,10 @@ export class ClaimFacadeService {
     };
 
     return this.#claimDataService.post(claimDto).pipe(
-      tap(() =>
+      tap((saved) =>
         this.#state.update((state) => ({
           ...state,
-          claims: [...state.claims, claim],
+          claims: [...state.claims, { ...claim, status: saved.status }],
         }))
       )
     );
