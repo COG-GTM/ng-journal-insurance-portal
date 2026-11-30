@@ -98,4 +98,17 @@ describe('ListComponent', () => {
     expect(router.url).toBe('/claim/list');
     expect(rowClaimNumbers()).toHaveLength(4);
   });
+
+  it('renders claims with an unknown status without breaking the table', async () => {
+    const facade = TestBed.inject(ClaimFacadeService);
+    (facade.claims as ReturnType<typeof signal<Claim[]>>).set([
+      ...claims,
+      { ...claim('5', ClaimStatus.Open), status: 'Archived' as ClaimStatus },
+    ]);
+    await harness.navigateByUrl('/claim/list');
+    expect(rowClaimNumbers()).toHaveLength(5);
+    expect(el().querySelector('.status-badge.status-unknown')).not.toBeNull();
+    expect(chipCount('all')).toBe('5');
+    expect(chipCount('status-open')).toBe('2');
+  });
 });

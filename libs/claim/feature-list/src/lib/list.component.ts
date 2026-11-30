@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  signal,
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -17,7 +18,7 @@ import {
   filterClaimsByStatus,
   parseClaimStatus,
 } from '@ng-journal/claim/utils';
-import { map } from 'rxjs';
+import { finalize, map } from 'rxjs';
 
 @Component({
   selector: 'ng-journal-list',
@@ -87,7 +88,9 @@ import { map } from 'rxjs';
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="6">No claims found.</td>
+          <td colspan="6">
+            {{ loading() ? 'Loading claims…' : 'No claims found.' }}
+          </td>
         </tr>
       </ng-template>
     </p-table>`,
@@ -128,14 +131,17 @@ import { map } from 'rxjs';
         font-weight: 600;
         white-space: nowrap;
       }
+      .status-unknown {
+        --status-color: #475569;
+      }
       .status-open {
         --status-color: #2563eb;
       }
       .status-in-review {
-        --status-color: #d97706;
+        --status-color: #b45309;
       }
       .status-approved {
-        --status-color: #16a34a;
+        --status-color: #15803d;
       }
       .status-rejected {
         --status-color: #dc2626;
@@ -160,9 +166,11 @@ export class ListComponent implements OnInit {
   readonly filteredClaims = computed(() =>
     filterClaimsByStatus(this.claims(), this.selectedStatus())
   );
-  readonly #loadClaims$ = this.#claimFacade
-    .loadClaims()
-    .pipe(takeUntilDestroyed());
+  readonly loading = signal(true);
+  readonly #loadClaims$ = this.#claimFacade.loadClaims().pipe(
+    finalize(() => this.loading.set(false)),
+    takeUntilDestroyed()
+  );
 
   ngOnInit(): void {
     this.#loadClaims$.subscribe();
@@ -177,7 +185,10 @@ export class ListComponent implements OnInit {
     });
   }
 
-  statusClass(status: ClaimStatus) {
-    return `status-${status.toLowerCase().replace(/\s+/g, '-')}`;
+  statusClass(status: string | null | undefined) {
+    const known = parseClaimStatus(status);
+    return known
+      ? `status-${known.toLowerCase().replace(/\s+/g, '-')}`
+      : 'status-unknown';
   }
 }
