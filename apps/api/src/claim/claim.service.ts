@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { Injectable } from '@nestjs/common';
 import { BehaviorSubject, map } from 'rxjs';
 import { claim_uuids, contract_uuids } from '../uuids';
-import { Claim, DamageType } from './claim.interface';
+import { Claim, ClaimStatus, DamageType } from './claim.interface';
 
 @Injectable()
 export class ClaimService {
@@ -23,13 +23,19 @@ export class ClaimService {
         description: faker.lorem.paragraph(),
         date: faker.date.past(),
         damageType: faker.helpers.arrayElement(Object.values(DamageType)),
+        status: faker.helpers.arrayElement(Object.values(ClaimStatus)),
       };
       this.add(claim);
     });
   }
 
   add(claim: Claim) {
-    this.#claims.next([...this.#claims.value, claim]);
+    const newClaim: Claim = {
+      ...claim,
+      status: claim.status ?? ClaimStatus.Open,
+    };
+    this.#claims.next([...this.#claims.value, newClaim]);
+    return newClaim;
   }
 
   get(id: string) {

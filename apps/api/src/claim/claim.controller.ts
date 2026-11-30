@@ -19,7 +19,6 @@ export class ClaimController {
 
   @Post()
   createClaim(@Body() claim: Claim) {
-    this.claimService.add(claim);
-    return claim;
+    return this.claimService.add(claim);
   }
 }

@@ -22,7 +22,7 @@ import {
 } from '@angular/core/rxjs-interop';
 import { map, Observable, tap } from 'rxjs';
 import { createClaimForm } from '@ng-journal/claim/utils';
-import { Claim, ContractOption } from '@ng-journal/claim/models';
+import { Claim, ClaimStatus, ContractOption } from '@ng-journal/claim/models';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
@@ -98,6 +98,7 @@ export class CreateComponent implements OnInit {
         claimNumber,
         date,
         damageType: damageType.label,
+        status: ClaimStatus.Open,
         description,
         contract: {
           id: contract.id,

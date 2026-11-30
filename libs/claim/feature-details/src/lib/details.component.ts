@@ -43,7 +43,10 @@ import { FeatureFlagDirective } from '@ng-journal/shared/data-access';
           {{ claim.damageType }}
         </div>
 
-        <div class="col-6"></div>
+        <div class="col-2 font-bold">Status:</div>
+        <div class="col-4">
+          {{ claim.status }}
+        </div>
 
         <div class="col-2 font-bold">Policynumber:</div>
         <div class="col-4">
